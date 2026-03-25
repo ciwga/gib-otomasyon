@@ -1,0 +1,29 @@
+# ============================================================
+# GİB e-Arşiv Fatura Otomasyon — Bağımlılıklar
+# ============================================================
+
+# --- Çekirdek (tüm modlar için gerekli) ---
+beautifulsoup4>=4.12.0
+pyyaml>=6.0
+openpyxl>=3.1.0
+
+# --- Konsol raporu (opsiyonel, olmasa da çalışır) ---
+rich>=13.0
+
+# --- PDF birleştirme ---
+pypdf>=4.0
+
+# --- Tarayıcı (scrape modu — PC/Mac/Linux) ---
+# Termux'ta gerekli DEĞİL
+selenium>=4.15.0
+webdriver-manager>=4.0.0
+
+# --- PDF dönüştürme backend'leri (en az biri önerilir) ---
+# Tercih sırası: weasyprint > playwright > selenium
+# WeasyPrint — Hafif, Selenium gerektirmez, Termux uyumlu
+# weasyprint>=60.0
+#
+# Playwright — Hızlı, headless
+# playwright>=1.40.0
+#
+# Selenium zaten yukarıda var — PDF için de kullanılabilir

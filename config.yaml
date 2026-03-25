@@ -1,0 +1,72 @@
+# ============================================================
+# GİB e-Arşiv Fatura Otomasyon — Konfigürasyon Dosyası
+# ============================================================
+#
+# Bu dosyayı düzenleyerek portal seçicilerini, dizinleri,
+# zamanlama ayarlarını değiştirebilirsiniz.
+# GİB portalı HTML yapısı değiştiğinde SADECE bu dosyayı
+# güncellemek yeterlidir — kod değişikliği gerekmez.
+# ============================================================
+
+# Portal URL
+base_url: "https://earsivportal.efatura.gov.tr/intragiris.html"
+
+# Sorgu parametreleri (CLI/GUI'den de override edilebilir)
+start_date: ""
+end_date: ""
+target_vkns: []
+#  - "1234567890"
+#  - "9876543210"
+
+# Dizin ayarları
+directories:
+  output_html: "cikti/html_faturalar"
+  output_pdf: "cikti/pdf_faturalar"
+  output_reports: "cikti/raporlar"
+
+# PDF dönüştürme
+pdf_merge: true
+pdf_merged_name: "Tum_Faturalar.pdf"
+
+# Tarayıcı ayarları
+headless_pdf: true
+browser_maximized: true
+
+# Zamanlama (saniye)
+timing:
+  page_load_wait: 5.0
+  modal_timeout: 15.0
+  iframe_render_wait: 2.0
+  after_click_wait: 0.5
+  overlay_fade_wait: 1.0
+
+# ============================================================
+# HTML Seçiciler (CSS/XPath)
+#
+# GİB portalı değiştiğinde SADECE burayı güncelleyin.
+# ============================================================
+selectors:
+  # Tarih inputları
+  date_inputs_css: "input.ui-inputfield"
+  date_inputs_xpath_fallback: "//input[contains(@id,'date') or contains(@class,'date')]"
+
+  # Sorgula butonları (sırayla denenir)
+  query_btn_xpath:
+    - "//input[@value='Sorgula']"
+    - "//button[contains(.,'Sorgula')]"
+    - "//span[contains(.,'Sorgula')]/parent::button"
+
+  # Tablo
+  table_rows_xpath: "//tr[@rowid]"
+  checkbox_css: "td.csc-table-select input[type='checkbox']"
+  view_btn_xpath: "//input[@value='Görüntüle']"
+
+  # Modal / Popup
+  popup_class: "cs-popup-window"
+  iframe_class: "csc-iframe"
+  close_btn_class: "cs-popup-close-btn"
+
+  # Sayfalama
+  paging_text_class: "csc-table-paging-text"
+  paging_div_class: "csc-tale-paging-div"
+  next_page_css: "span.csc-table-seek-next"
