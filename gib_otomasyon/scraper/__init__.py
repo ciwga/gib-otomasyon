@@ -1,3 +1,3 @@
 """Tarayıcı tabanlı fatura indirme motoru."""
-from .browser import BrowserManager
-from .engine import ScraperEngine
+from gib_otomasyon.scraper.browser import BrowserManager
+from gib_otomasyon.scraper.engine import ScraperEngine

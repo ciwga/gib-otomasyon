@@ -26,7 +26,7 @@ from selenium.common.exceptions import (
     StaleElementReferenceException,
 )
 
-from ..config import AppConfig
+from gib_otomasyon.config import AppConfig
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +42,7 @@ class ScraperEngine:
     - Çoklu VKN filtreleme
     - Modal/iframe üzerinden HTML kaydetme
     - Ağ (Network) üzerinden onay durumu verilerini (dispatch API) yakalama
+    - Sunucu isteklerinin bitmesini dinamik olarak (Network Interceptor) bekleme
     """
 
     def __init__(self, driver: WebDriver, config: AppConfig) -> None:
@@ -88,8 +89,14 @@ class ScraperEngine:
         )
 
     def fill_dates_and_query(self) -> bool:
-        """Tarih alanlarını doldur ve sorgulat. Başarı durumunu döndürür."""
+        """Tarih alanlarını doldur ve ağ isteklerini bekleyerek sorgulat. Başarı durumunu döndürür."""
         try:
+            try:
+                self.driver.minimize_window()
+                self._emit("Tarayıcı arka plana (simge durumuna) alındı. Bilgisayarınızı kullanmaya devam edebilirsiniz.")
+            except Exception as e:
+                logger.debug(f"Tarayıcı simge durumuna küçültülemedi: {e}")
+
             # Tarih inputları
             date_inputs = self.driver.find_elements(By.CSS_SELECTOR, self.sel.date_inputs_css)
             if len(date_inputs) < 2:
@@ -110,34 +117,46 @@ class ScraperEngine:
             else:
                 self._emit("⚠ Tarih alanları bulunamadı, lütfen manuel girin.")
 
-            # GİB API'den dönen onay durumlarını yakalamak için XHR Interceptor JS kodu enjekte ediliyor
             interceptor_js = """
             window.__gib_dispatch_data = window.__gib_dispatch_data || [];
-            var originalXhrOpen = XMLHttpRequest.prototype.open;
-            var originalXhrSend = XMLHttpRequest.prototype.send;
+            window.__active_ajax_count = window.__active_ajax_count || 0;
             
-            XMLHttpRequest.prototype.open = function(method, url) {
-                this._url = url;
-                return originalXhrOpen.apply(this, arguments);
-            };
-            
-            XMLHttpRequest.prototype.send = function() {
-                this.addEventListener('load', function() {
-                    if (this._url && this._url.includes('dispatch')) {
-                        try {
-                            var resp = JSON.parse(this.responseText);
-                            if (resp.data && Array.isArray(resp.data)) {
-                                window.__gib_dispatch_data = window.__gib_dispatch_data.concat(resp.data);
-                            }
-                        } catch(e) {}
-                    }
-                });
-                return originalXhrSend.apply(this, arguments);
-            };
+            // Kodun mükerrer enjekte edilmesini engelle
+            if (!window.__network_patched) {
+                window.__network_patched = true;
+                
+                var originalXhrOpen = XMLHttpRequest.prototype.open;
+                var originalXhrSend = XMLHttpRequest.prototype.send;
+                
+                XMLHttpRequest.prototype.open = function(method, url) {
+                    this._url = url;
+                    return originalXhrOpen.apply(this, arguments);
+                };
+                
+                XMLHttpRequest.prototype.send = function() {
+                    // İstek tetiklendiğinde sayacı artır
+                    window.__active_ajax_count++;
+                    
+                    this.addEventListener('loadend', function() {
+                        // İstek bittiğinde (başarılı/hatalı fark etmez) sayacı azalt
+                        window.__active_ajax_count--;
+                        
+                        if (this._url && this._url.includes('dispatch')) {
+                            try {
+                                var resp = JSON.parse(this.responseText);
+                                if (resp.data && Array.isArray(resp.data)) {
+                                    window.__gib_dispatch_data = window.__gib_dispatch_data.concat(resp.data);
+                                }
+                            } catch(e) {}
+                        }
+                    });
+                    return originalXhrSend.apply(this, arguments);
+                };
+            }
             """
             try:
                 self.driver.execute_script(interceptor_js)
-                logger.debug("XHR Interceptor başarıyla enjekte edildi.")
+                logger.debug("Ağ (Network) dinleyicisi ve XHR Interceptor başarıyla eklendi.")
             except Exception as js_err:
                 logger.debug(f"XHR Interceptor eklenemedi: {js_err}")
 
@@ -145,7 +164,19 @@ class ScraperEngine:
             query_btn = self._find_first_element(self.sel.query_btn_xpath)
             if query_btn:
                 self._safe_click(query_btn)
-                self._emit("Sorgula butonuna tıklandı, sonuçlar bekleniyor...")
+                self._emit("Sorgula butonuna tıklandı, sunucudan yanıt bekleniyor...")
+                
+                time.sleep(0.5)
+                
+                try:
+                    wait = WebDriverWait(self.driver, 60)
+                    # window.__active_ajax_count'un 0 olması demek arka plandaki tüm veri yüklemelerinin bittiği anlamına gelir
+                    wait.until(lambda d: d.execute_script("return window.__active_ajax_count === 0;"))
+                    self._emit("Sunucu yanıtı alındı, tablo işleniyor...")
+                except TimeoutException:
+                    logger.warning("Sunucu yanıtı zaman aşımına uğradı (60sn).")
+                    self._emit("Sunucu yanıtı çok uzun sürdü, zorunlu olarak tablo kontrolüne geçiliyor...")
+                
                 time.sleep(self.timing.page_load_wait)
                 return True
 
@@ -185,6 +216,14 @@ class ScraperEngine:
             if self._has_next_page():
                 if self._go_next_page():
                     page += 1
+                    
+                    time.sleep(0.5)
+                    try:
+                        wait = WebDriverWait(self.driver, 30)
+                        wait.until(lambda d: d.execute_script("return window.__active_ajax_count === 0;"))
+                    except TimeoutException:
+                        pass
+                    
                     time.sleep(self.timing.page_load_wait)
                 else:
                     break
@@ -360,15 +399,22 @@ class ScraperEngine:
     # Yardımcılar
     # ------------------------------------------------------------------
     def _safe_click(self, el: WebElement) -> None:
-        """Tıklama — normal dene, engellenirse JS ile."""
+        """
+        Tıklama — Focus çalınmasını (ekran esaretini) önlemek için SADECE JavaScript kullanılır.
+        
+        Açıklama:
+        Geleneksel 'el.click()' metodu işletim sistemine native sinyal gönderdiği için
+        tarayıcıyı zorla öne çıkarır ve ekranı kaydırır. 'execute_script' ile yapılan DOM
+        tıklamaları ise tarayıcı simge durumundayken (minimized) bile %100 sessizce çalışır.
+        """
         try:
-            self.driver.execute_script("arguments[0].scrollIntoView(true);", el)
-            time.sleep(0.3)
-            el.click()
-        except (ElementClickInterceptedException, StaleElementReferenceException):
             self.driver.execute_script("arguments[0].click();", el)
-        except Exception:
-            self.driver.execute_script("arguments[0].click();", el)
+        except Exception as e:
+            logger.error(f"JS Tıklama hatası (Göz ardı edildi, DOM tabanlı hata): {e}")
+            try:
+                el.click()
+            except Exception:
+                pass
 
     def _find_first_element(self, xpaths: list[str]) -> Optional[WebElement]:
         """Verilen XPath listesinden ilk bulunanı döndür."""
