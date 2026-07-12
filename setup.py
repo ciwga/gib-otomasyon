@@ -8,7 +8,7 @@ long_description = readme.read_text(encoding="utf-8") if readme.exists() else ""
 
 setup(
     name="gib-otomasyon",
-    version="1.0.0",
+    version="1.1.0",
     author="ciwga",
     description="GİB e-Arşiv Fatura Otomasyon: İndirme, Ayrıştırma, Analiz, Dönüştürme ve Raporlama",
     long_description=long_description,
@@ -27,11 +27,13 @@ setup(
         "rich": ["rich>=13.0"],
         "weasyprint": ["weasyprint>=60.0"],
         "playwright": ["playwright>=1.40.0"],
+        "gui": ["PyQt6>=6.6.0"],
         "full": [
             "selenium>=4.15.0",
             "webdriver-manager>=4.0.0",
             "rich>=13.0",
             "weasyprint>=60.0",
+            "PyQt6>=6.6.0",
         ],
         "termux": [
             "beautifulsoup4>=4.12.0",

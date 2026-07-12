@@ -20,9 +20,9 @@ target_vkns: []
 
 # Dizin ayarları
 directories:
-  output_html: "cikti/html_faturalar"
-  output_pdf: "cikti/pdf_faturalar"
-  output_reports: "cikti/raporlar"
+  output_html: "earsiv/cikti/html_faturalar"
+  output_pdf: "earsiv/cikti/pdf_faturalar"
+  output_reports: "earsiv/cikti/raporlar"
 
 # PDF dönüştürme
 pdf_merge: true

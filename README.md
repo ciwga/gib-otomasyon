@@ -20,55 +20,10 @@
 | 📑 **JSON Çıktı** | Programatik erişim için JSON dışa aktarma |
 | 📕 **PDF Dönüştürme** | 3 backend: WeasyPrint / Playwright / Selenium |
 | 🖥️ **CLI Arayüz** | Alt komutlu komut satırı |
-| 🪟 **GUI Arayüz** | tkinter tabanlı görsel arayüz |
+| 🪟 **GUI Arayüz** | PyQt6 tabanlı görsel arayüz |
 | 📱 **Termux Desteği** | Android'de Selenium'suz çalışma |
 | ⚙️ **YAML Konfigürasyon** | Portal değiştiğinde sadece config düzenlenir |
 
----
-
-## 📁 Proje Yapısı
-
-```
-gib-otomasyon/
-├── config.yaml                 # Yapılandırma (seçiciler, dizinler, zamanlama)
-├── requirements.txt            # Bağımlılıklar
-├── setup.py                    # pip install desteği
-├── README.md
-├── LICENSE
-│
-└── gib_otomasyon/
-    ├── __init__.py
-    ├── __main__.py             # Giriş noktası
-    ├── models.py               # Veri modelleri (Invoice, LineItem, Summary)
-    ├── config.py               # YAML konfigürasyon yönetimi
-    │
-    ├── scraper/                # Tarayıcı tabanlı fatura indirme
-    │   ├── browser.py          #   Chrome WebDriver yönetimi
-    │   └── engine.py           #   Tarama motoru (çoklu VKN, sayfalama)
-    │
-    ├── parser/                 # HTML fatura ayrıştırma
-    │   └── html_parser.py      #   BeautifulSoup tabanlı (Selenium bağımsız!)
-    │
-    ├── converter/              # HTML → PDF dönüştürme
-    │   └── pdf_converter.py    #   3 backend (WeasyPrint/Playwright/Selenium)
-    │
-    ├── analyzer/               # Fatura analiz motoru
-    │   └── invoice_analyzer.py #   KDV, VKN, ürün, aylık kırılım
-    │
-    ├── reporter/               # Rapor oluşturucular
-    │   ├── excel_report.py     #   6 sayfalık Excel rapor
-    │   ├── csv_report.py       #   CSV (veri seti + Excel TR uyumlu)
-    │   └── console_report.py   #   Rich tablolu konsol çıktı
-    │
-    ├── cli/                    # Komut satırı arayüzü
-    │   └── app.py              #   argparse tabanlı alt komutlar
-    │
-    ├── gui/                    # Görsel arayüz
-    │   └── app.py              #   tkinter tabanlı GUI
-    │
-    └── termux/                 # Android Termux modu
-        └── app.py              #   Selenium bağımsız, interaktif menü
-```
 
 ---
 

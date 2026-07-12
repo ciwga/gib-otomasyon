@@ -13,10 +13,13 @@ rich>=13.0
 # --- PDF birleştirme ---
 pypdf>=4.0
 
+# --- GUI (PyQt6 Arayüzü için gerekli) ---
+PyQt6>=6.6.0
+
 # --- Tarayıcı (scrape modu — PC/Mac/Linux) ---
 # Termux'ta gerekli DEĞİL
 selenium>=4.15.0
-webdriver-manager>=4.0.0
+# webdriver-manager>=4.0.0
 
 # --- PDF dönüştürme backend'leri (en az biri önerilir) ---
 # Tercih sırası: weasyprint > playwright > selenium
@@ -26,4 +29,3 @@ webdriver-manager>=4.0.0
 # Playwright — Hızlı, headless
 # playwright>=1.40.0
 #
-# Selenium zaten yukarıda var — PDF için de kullanılabilir
