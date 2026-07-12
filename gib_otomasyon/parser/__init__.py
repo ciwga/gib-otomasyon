@@ -1,2 +1,2 @@
 """Fatura HTML ayrıştırma motoru."""
-from .html_parser import InvoiceHtmlParser
+from gib_otomasyon.parser.html_parser import InvoiceHtmlParser

@@ -1,2 +1,2 @@
 """CLI arayüzü."""
-from .app import main as cli_main
+from gib_otomasyon.cli.app import main as cli_main

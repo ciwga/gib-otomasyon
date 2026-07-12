@@ -13,7 +13,7 @@ from typing import Optional
 
 from bs4 import BeautifulSoup, Tag
 
-from ..models import Invoice, LineItem, InvoiceType, InvoiceStatus
+from gib_otomasyon.models import Invoice, LineItem, InvoiceType, InvoiceStatus
 
 logger = logging.getLogger(__name__)
 

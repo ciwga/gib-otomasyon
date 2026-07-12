@@ -1,2 +1,2 @@
 """Fatura analiz ve hesaplama motoru."""
-from .invoice_analyzer import InvoiceAnalyzer
+from gib_otomasyon.analyzer.invoice_analyzer import InvoiceAnalyzer

@@ -23,7 +23,7 @@ import logging
 import sys
 from pathlib import Path
 
-from ..config import AppConfig
+from gib_otomasyon.config import AppConfig
 
 logger = logging.getLogger("gib_otomasyon")
 
@@ -43,8 +43,8 @@ def _setup_logging(verbose: bool = False) -> None:
 def cmd_scrape(args: argparse.Namespace, config: AppConfig) -> None:
     """Portal'dan fatura indir."""
     try:
-        from ..scraper.browser import BrowserManager
-        from ..scraper.engine import ScraperEngine
+        from gib_otomasyon.scraper.browser import BrowserManager
+        from gib_otomasyon.scraper.engine import ScraperEngine
     except ImportError:
         print("❌ Selenium kurulu değil. Kur: pip install selenium webdriver-manager")
         sys.exit(1)
@@ -91,8 +91,8 @@ def cmd_scrape(args: argparse.Namespace, config: AppConfig) -> None:
 
 def cmd_parse(args: argparse.Namespace, config: AppConfig) -> None:
     """HTML faturalarını ayrıştır ve konsol raporu göster."""
-    from ..parser.html_parser import InvoiceHtmlParser
-    from ..reporter.console_report import ConsoleReporter
+    from gib_otomasyon.parser.html_parser import InvoiceHtmlParser
+    from gib_otomasyon.reporter.console_report import ConsoleReporter
 
     input_dir = args.input or config.directories.output_html
     parser = InvoiceHtmlParser()
@@ -107,7 +107,7 @@ def cmd_parse(args: argparse.Namespace, config: AppConfig) -> None:
 
 def cmd_convert(args: argparse.Namespace, config: AppConfig) -> None:
     """HTML → PDF dönüştür."""
-    from ..converter.pdf_converter import PdfConverter
+    from gib_otomasyon.converter.pdf_converter import PdfConverter
 
     input_dir = args.input or config.directories.output_html
     output_dir = args.output or config.directories.output_pdf
@@ -119,10 +119,10 @@ def cmd_convert(args: argparse.Namespace, config: AppConfig) -> None:
 
 def cmd_report(args: argparse.Namespace, config: AppConfig) -> None:
     """Faturalardan rapor oluştur."""
-    from ..parser.html_parser import InvoiceHtmlParser
-    from ..reporter.console_report import ConsoleReporter
-    from ..reporter.excel_report import ExcelReporter
-    from ..reporter.csv_report import CsvReporter
+    from gib_otomasyon.parser.html_parser import InvoiceHtmlParser
+    from gib_otomasyon.reporter.console_report import ConsoleReporter
+    from gib_otomasyon.reporter.excel_report import ExcelReporter
+    from gib_otomasyon.reporter.csv_report import CsvReporter
 
     input_dir = args.input or config.directories.output_html
     output_dir = Path(args.output or config.directories.output_reports)

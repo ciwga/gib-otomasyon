@@ -229,7 +229,7 @@ class PdfConverter:
             browser.close()
 
     def _convert_selenium(self, html: str, pdf_path: Path, html_path: Path) -> None:
-        from ..scraper.browser import BrowserManager
+        from gib_otomasyon.scraper.browser import BrowserManager
         from selenium.webdriver.common.print_page_options import PrintOptions
 
         # Geçici dosyaya sanitize edilmiş HTML yaz

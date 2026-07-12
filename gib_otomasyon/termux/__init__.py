@@ -1,2 +1,2 @@
 """Termux (Android) desteği — Selenium bağımsız."""
-from .app import main as termux_main
+from gib_otomasyon.termux.app import main as termux_main

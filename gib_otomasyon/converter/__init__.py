@@ -1,2 +1,2 @@
 """HTML → PDF dönüştürme ve birleştirme."""
-from .pdf_converter import PdfConverter
+from gib_otomasyon.converter.pdf_converter import PdfConverter

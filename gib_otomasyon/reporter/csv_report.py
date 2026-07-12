@@ -38,7 +38,7 @@ from io import StringIO
 from pathlib import Path
 from typing import Literal
 
-from ..models import Invoice
+from gib_otomasyon.models import Invoice
 
 logger = logging.getLogger(__name__)
 

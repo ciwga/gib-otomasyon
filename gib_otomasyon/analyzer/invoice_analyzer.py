@@ -14,7 +14,7 @@ from collections import defaultdict
 from decimal import Decimal
 from typing import Any
 
-from ..models import Invoice, InvoiceSummary, InvoiceStatus
+from gib_otomasyon.models import Invoice, InvoiceSummary, InvoiceStatus
 
 logger = logging.getLogger(__name__)
 

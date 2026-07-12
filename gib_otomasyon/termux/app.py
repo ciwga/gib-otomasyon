@@ -61,7 +61,7 @@ def _menu() -> str:
 
 def _get_invoices(input_dir: str):
     """Fatura ayrıştır ve döndür."""
-    from ..parser.html_parser import InvoiceHtmlParser
+    from gib_otomasyon.parser.html_parser import InvoiceHtmlParser
 
     parser = InvoiceHtmlParser()
     invoices = parser.parse_directory(input_dir)
@@ -110,14 +110,14 @@ def main() -> None:
         elif choice == "1":
             invoices = _get_invoices(input_dir)
             if invoices:
-                from ..reporter.console_report import ConsoleReporter
+                from gib_otomasyon.reporter.console_report import ConsoleReporter
                 ConsoleReporter(invoices).print_report()
 
         elif choice == "2":
             invoices = _get_invoices(input_dir)
             if invoices:
                 Path(output_dir).mkdir(parents=True, exist_ok=True)
-                from ..reporter.excel_report import ExcelReporter
+                from gib_otomasyon.reporter.excel_report import ExcelReporter
                 path = Path(output_dir) / "fatura_raporu.xlsx"
                 if ExcelReporter(invoices).generate(path):
                     print(f"  ✅ Excel: {path}")
@@ -126,7 +126,7 @@ def main() -> None:
             invoices = _get_invoices(input_dir)
             if invoices:
                 Path(output_dir).mkdir(parents=True, exist_ok=True)
-                from ..reporter.csv_report import CsvReporter
+                from gib_otomasyon.reporter.csv_report import CsvReporter
                 # Standart CSV
                 p1 = Path(output_dir) / "fatura_verileri.csv"
                 CsvReporter(invoices).generate_google_sheets(p1)
@@ -151,7 +151,7 @@ def main() -> None:
 
         elif choice == "5":
             try:
-                from ..converter.pdf_converter import PdfConverter
+                from gib_otomasyon.converter.pdf_converter import PdfConverter
                 pdf_dir = Path(output_dir) / "pdf"
                 converter = PdfConverter()
                 converter.convert_directory(input_dir, str(pdf_dir))
@@ -165,15 +165,15 @@ def main() -> None:
                 Path(output_dir).mkdir(parents=True, exist_ok=True)
 
                 # Konsol
-                from ..reporter.console_report import ConsoleReporter
+                from gib_otomasyon.reporter.console_report import ConsoleReporter
                 ConsoleReporter(invoices).print_report()
 
                 # Excel
-                from ..reporter.excel_report import ExcelReporter
+                from gib_otomasyon.reporter.excel_report import ExcelReporter
                 ExcelReporter(invoices).generate(Path(output_dir) / "fatura_raporu.xlsx")
 
                 # CSV
-                from ..reporter.csv_report import CsvReporter
+                from gib_otomasyon.reporter.csv_report import CsvReporter
                 CsvReporter(invoices).generate_google_sheets(Path(output_dir) / "fatura_verileri.csv")
                 CsvReporter(invoices).generate_excel_tr(Path(output_dir) / "fatura_verileri_excel_tr.csv")
                 CsvReporter(invoices).generate_gib_style(Path(output_dir) / "GIB_eFATURA_Takip.csv")
@@ -185,7 +185,7 @@ def main() -> None:
 
                 # PDF (opsiyonel)
                 try:
-                    from ..converter.pdf_converter import PdfConverter
+                    from gib_otomasyon.converter.pdf_converter import PdfConverter
                     PdfConverter().convert_directory(input_dir, str(Path(output_dir) / "pdf"))
                 except ImportError:
                     print("  ⚠ WeasyPrint yok, PDF atlanıyor.")

@@ -17,8 +17,8 @@ import logging
 from decimal import Decimal
 from pathlib import Path
 
-from ..analyzer.invoice_analyzer import InvoiceAnalyzer
-from ..models import Invoice
+from gib_otomasyon.analyzer.invoice_analyzer import InvoiceAnalyzer
+from gib_otomasyon.models import Invoice
 
 logger = logging.getLogger(__name__)
 
