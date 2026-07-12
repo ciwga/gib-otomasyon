@@ -1,2 +1,2 @@
 """Tkinter GUI arayüzü."""
-from .app import launch as gui_launch
+from gib_otomasyon.gui.app import launch as gui_launch
